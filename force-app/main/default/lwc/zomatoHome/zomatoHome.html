@@ -1,0 +1,170 @@
+<template>
+
+    <!-- ================= HOME SCREEN ================= -->
+    <template if:true={showHome}>
+
+        <!-- HERO SECTION -->
+        <section class="hero">
+            <div class="hero-overlay">
+                <h1 class="hero-title">zomato</h1>
+                <p class="hero-subtitle">
+                    Find the best restaurants, cafés<br />
+                    and bars in India
+                </p>
+            </div>
+        </section>
+
+        <!-- POPULAR LOCATIONS -->
+        <section class="locations-section">
+
+            <h2 class="section-title">
+                Popular locations in 🇮🇳 India
+            </h2>
+
+            <p class="section-subtitle">
+                From swanky upscale restaurants to the cosiest hidden gems serving the most incredible food,<br />
+                Zomato covers it all. Explore menus, and millions of restaurant photos and reviews from users <br />
+                just like you, to find your next great meal.
+            </p>
+
+            <div class="slds-grid slds-wrap slds-gutters slds-p-top_medium">
+                <template for:each={cities} for:item="city">
+                    <div key={city.name} class="slds-col slds-size_1-of-3 slds-p-around_small">
+
+                        <article class="slds-card slds-card_boundary location-card" data-city={city.name}
+                            onclick={handleCityClick}>
+
+                            <div class="slds-card__body slds-p-around_medium">
+                                <div class="location-name">
+                                    {city.name} Restaurants
+                                </div>
+                            </div>
+
+                        </article>
+                    </div>
+                </template>
+            </div>
+
+        </section>
+
+    </template>
+
+    <!-- ================= CITY SELECTED SCREEN ================= -->
+    <template if:true={showCitySelected}>
+        <div class="page-container">
+            <!-- HEADER -->
+            <div class="city-header slds-p-around_medium">
+                <div class="header-row">
+
+                    <div class="logo">zomato</div>
+
+                    <div class="search-bar">
+                        <lightning-input type="search" placeholder="Search for restaurant, cuisine or a dish"
+                            variant="label-hidden">
+                        </lightning-input>
+                    </div>
+
+                </div>
+            </div>
+
+
+
+            <!-- TITLE -->
+            <div class="results-title">
+                Showing results for {selectedCity}
+            </div>
+
+            <!-- ================= COLLECTION / RESTAURANTS ================= -->
+
+            <!-- MENU VIEW -->
+            <template if:true={showMenu}>
+                <section class="menu-section">
+
+                    <div class="back-row" onclick={handleBackToRestaurants}>
+                        ← Back
+                    </div>
+
+                    <h2 class="section-title">
+                        {selectedRestaurant.Name}
+                    </h2>
+
+                    <div class="menu-grid">
+                        <template for:each={menuItems} for:item="item">
+                            <div key={item.Id} class="menu-card">
+                                <img src={item.Image_URL__c} alt={item.Name} />
+
+                                <div class="menu-info">
+                                    <h3>{item.Name}</h3>
+                                    <p class="price">₹{item.Price__c}</p>
+                                    <span class={item.vegClass}>
+                                        {item.vegLabel}
+                                    </span>
+
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                </section>
+            </template>
+
+            <!-- COLLECTIONS & RESTAURANTS - ALWAYS VISIBLE ON CITY PAGE -->
+            <template if:false={showMenu}>
+                <div class="back-row" onclick={handleBackToCities}>
+                    ← Back
+                </div>
+                
+                <!-- COLLECTIONS -->
+                <div class="collections-wrapper">
+                    <h3 class="collections-heading">Top collections</h3>
+
+                    <div class="collections-scroll">
+                        <template for:each={collections} for:item="col">
+                            <article key={col.label} class="collection-card" data-label={col.label}
+                                onclick={handleCollectionClick}>
+                                <img src={col.image} alt={col.label} />
+
+                                <div class="collection-overlay">
+                                    <div class="collection-title">{col.label}</div>
+                                    <div class="collection-sub">Explore places</div>
+                                </div>
+                            </article>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- ALL RESTAURANTS -->
+                <section class="restaurants-section">
+                    <h2 class="section-title">
+                        <template if:true={selectedCollection}>
+                            {selectedCollection} Restaurants in {selectedCity}
+                        </template>
+                        <template if:false={selectedCollection}>
+                            All Restaurants in {selectedCity}
+                        </template>
+                    </h2>
+
+                    <div class="restaurant-grid">
+                        <template for:each={filteredRestaurants} for:item="res">
+                            <div key={res.Id} class="restaurant-card" data-id={res.Id}
+                                onclick={handleRestaurantClick}>
+                                <img src={res.Image_URL__c} alt={res.Name} />
+
+                                <div class="restaurant-info">
+                                    <div class="restaurant-header">
+                                        <h3>{res.Name}</h3>
+                                        <span class="rating">{res.Rating__c}</span>
+                                    </div>
+
+                                    <span class={res.vegClass}>
+                                        {res.vegLabel}
+                                    </span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </section>
+            </template>
+
+        </div>
+    </template>
