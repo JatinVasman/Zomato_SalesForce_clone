@@ -1,0 +1,45 @@
+.cart-image {
+    width: 60px;
+    height: 60px;
+    border-radius: 0.25rem;
+    object-fit: cover;
+}
+
+.qty-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.qty-controls button {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: #ef4f5f;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.qty-controls button:hover {
+    background: #d43f4d;
+}
+
+.qty-controls span {
+    font-weight: 600;
+    min-width: 20px;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .cart-image {
+        width: 50px;
+        height: 50px;
+    }
+    .qty-controls button {
+        width: 28px;
+        height: 28px;
+    }
+}

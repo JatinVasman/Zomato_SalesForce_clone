@@ -1,0 +1,28 @@
+<template>
+    <section class="slds-m-top_large">
+        <h2 class="slds-text-heading_medium slds-text-align_center slds-m-bottom_medium">
+            {sectionTitle}
+        </h2>
+
+        <div class="slds-m-vertical_small">
+            <lightning-input
+                type="toggle"
+                label="Veg only"
+                checked={showVegOnly}
+                message-toggle-active=""
+                message-toggle-inactive=""
+                onchange={handleVegFilterChange}>
+            </lightning-input>
+        </div>
+
+        <div class="restaurant-grid">
+            <template for:each={restaurants} for:item="res">
+                <c-restaurant-card
+                    key={res.Id}
+                    restaurant={res}
+                    onrestaurantclick={handleRestaurantClick}>
+                </c-restaurant-card>
+            </template>
+        </div>
+    </section>
+</template>

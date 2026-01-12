@@ -1,0 +1,22 @@
+<template>
+    <div class="slds-m-top_small">
+        <h3 class="slds-text-heading_small slds-m-bottom_small">Top collections</h3>
+
+        <div class="collections-scroll">
+            <template for:each={collections} for:item="col">
+                <article 
+                    key={col.label} 
+                    class="collection-card" 
+                    data-label={col.label}
+                    onclick={handleCollectionClick}>
+                    <img src={col.image} alt={col.label} />
+
+                    <div class="collection-overlay">
+                        <div class="slds-text-heading_small slds-text-color_inverse">{col.label}</div>
+                        <div class="slds-text-body_small slds-text-color_inverse-weak">Explore places</div>
+                    </div>
+                </article>
+            </template>
+        </div>
+    </div>
+</template>

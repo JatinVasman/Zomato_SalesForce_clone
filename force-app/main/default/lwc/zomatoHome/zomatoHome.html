@@ -14,157 +14,104 @@
             </div>
         </section>
 
-        <!-- POPULAR LOCATIONS -->
-        <section class="locations-section">
-
-            <h2 class="section-title">
-                Popular locations in 🇮🇳 India
-            </h2>
-
-            <p class="section-subtitle">
-                From swanky upscale restaurants to the cosiest hidden gems serving the most incredible food,<br />
-                Zomato covers it all. Explore menus, and millions of restaurant photos and reviews from users <br />
-                just like you, to find your next great meal.
-            </p>
-
-            <div class="slds-grid slds-wrap slds-gutters slds-p-top_medium">
-                <template for:each={cities} for:item="city">
-                    <div key={city.name} class="slds-col slds-size_1-of-3 slds-p-around_small">
-
-                        <article class="slds-card slds-card_boundary location-card" data-city={city.name}
-                            onclick={handleCityClick}>
-
-                            <div class="slds-card__body slds-p-around_medium">
-                                <div class="location-name">
-                                    {city.name} Restaurants
-                                </div>
-                            </div>
-
-                        </article>
-                    </div>
-                </template>
-            </div>
-
-        </section>
+        <!-- LOCATION SELECTOR COMPONENT -->
+        <c-location-selector
+            cities={cities}
+            oncityselect={handleCitySelect}>
+        </c-location-selector>
 
     </template>
 
     <!-- ================= CITY SELECTED SCREEN ================= -->
     <template if:true={showCitySelected}>
-        <div class="page-container">
+        
+        <!-- CHECKOUT VIEW -->
+        <template if:true={showCheckout}>
+            <div class="slds-container_large slds-container_center">
+                <c-checkout-page
+                    cart={cart}
+                    onplaceorder={handlePlaceOrder}
+                    onremoveitem={handleRemoveFromCart}
+                    onincreaseqty={handleIncreaseQty}
+                    ondecreaseqty={handleDecreaseQty}
+                    onbacktomenu={handleBackFromCheckout}>
+                </c-checkout-page>
+            </div>
+        </template>
+
+        <!-- MAIN CONTENT (when not in checkout) -->
+        <template if:false={showCheckout}>
             <!-- HEADER -->
-            <div class="city-header slds-p-around_medium">
-                <div class="header-row">
+            <header class="navbar">
+                <div class="navbar-content">
+                    <div class="logo" onclick={handleLogoClick}>zomato</div>
 
-                    <div class="logo">zomato</div>
-
-                    <div class="search-bar">
-                        <lightning-input type="search" placeholder="Search for restaurant, cuisine or a dish"
-                            variant="label-hidden">
+                    <div class="navbar-search">
+                        <lightning-input 
+                            type="search" 
+                            placeholder="Search for restaurant, cuisine or a dish"
+                            variant="label-hidden" 
+                            onchange={handleSearchChange}>
                         </lightning-input>
                     </div>
 
-                </div>
-            </div>
-
-
-
-            <!-- TITLE -->
-            <div class="results-title">
-                Showing results for {selectedCity}
-            </div>
-
-            <!-- ================= COLLECTION / RESTAURANTS ================= -->
-
-            <!-- MENU VIEW -->
-            <template if:true={showMenu}>
-                <section class="menu-section">
-
-                    <div class="back-row" onclick={handleBackToRestaurants}>
-                        ← Back
-                    </div>
-
-                    <h2 class="section-title">
-                        {selectedRestaurant.Name}
-                    </h2>
-
-                    <div class="menu-grid">
-                        <template for:each={menuItems} for:item="item">
-                            <div key={item.Id} class="menu-card">
-                                <img src={item.Image_URL__c} alt={item.Name} />
-
-                                <div class="menu-info">
-                                    <h3>{item.Name}</h3>
-                                    <p class="price">₹{item.Price__c}</p>
-                                    <span class={item.vegClass}>
-                                        {item.vegLabel}
-                                    </span>
-
-                                </div>
-                            </div>
+                    <div class="cart-icon" onclick={handleCartClick}>
+                        <lightning-icon icon-name="utility:cart" size="medium"></lightning-icon>
+                        <template if:true={cartItemCount}>
+                            <span class="cart-badge">{cartItemCount}</span>
                         </template>
                     </div>
+                </div>
+            </header>
 
-                </section>
-            </template>
-
-            <!-- COLLECTIONS & RESTAURANTS - ALWAYS VISIBLE ON CITY PAGE -->
+            <!-- BACK NAVIGATION BAR (shown when not on main city view) -->
             <template if:false={showMenu}>
-                <div class="back-row" onclick={handleBackToCities}>
-                    ← Back
-                </div>
-                
-                <!-- COLLECTIONS -->
-                <div class="collections-wrapper">
-                    <h3 class="collections-heading">Top collections</h3>
-
-                    <div class="collections-scroll">
-                        <template for:each={collections} for:item="col">
-                            <article key={col.label} class="collection-card" data-label={col.label}
-                                onclick={handleCollectionClick}>
-                                <img src={col.image} alt={col.label} />
-
-                                <div class="collection-overlay">
-                                    <div class="collection-title">{col.label}</div>
-                                    <div class="collection-sub">Explore places</div>
-                                </div>
-                            </article>
-                        </template>
+                <div class="back-navigation-bar">
+                    <div class="back-nav-content">
+                        <span class="back-link" onclick={handleBackToCities}>
+                            <lightning-icon icon-name="utility:chevronleft" size="x-medium"></lightning-icon>
+                        </span>
                     </div>
                 </div>
-
-                <!-- ALL RESTAURANTS -->
-                <section class="restaurants-section">
-                    <h2 class="section-title">
-                        <template if:true={selectedCollection}>
-                            {selectedCollection} Restaurants in {selectedCity}
-                        </template>
-                        <template if:false={selectedCollection}>
-                            All Restaurants in {selectedCity}
-                        </template>
-                    </h2>
-
-                    <div class="restaurant-grid">
-                        <template for:each={filteredRestaurants} for:item="res">
-                            <div key={res.Id} class="restaurant-card" data-id={res.Id}
-                                onclick={handleRestaurantClick}>
-                                <img src={res.Image_URL__c} alt={res.Name} />
-
-                                <div class="restaurant-info">
-                                    <div class="restaurant-header">
-                                        <h3>{res.Name}</h3>
-                                        <span class="rating">{res.Rating__c}</span>
-                                    </div>
-
-                                    <span class={res.vegClass}>
-                                        {res.vegLabel}
-                                    </span>
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-                </section>
             </template>
 
-        </div>
+            <div class="page-container">
+
+                <!-- MENU VIEW -->
+                <template if:true={showMenu}>
+                    <!-- MENU LIST COMPONENT WITH ENHANCED RESTAURANT PAGE -->
+                    <c-menu-list
+                        menu-items={menuItems}
+                        restaurant={selectedRestaurant}
+                        cart={cart}
+                        onaddtocart={handleAddToCart}
+                        onincreaseqty={handleIncreaseQty}
+                        ondecreaseqty={handleDecreaseQty}
+                        onbackclick={handleBackToRestaurants}>
+                    </c-menu-list>
+                </template>
+
+                <!-- COLLECTIONS & RESTAURANTS VIEW -->
+                <template if:false={showMenu}>
+                    <!-- TOP COLLECTIONS COMPONENT -->
+                    <c-top-collections
+                        collections={collections}
+                        oncollectionselect={handleCollectionSelect}>
+                    </c-top-collections>
+
+                    <!-- RESTAURANT LIST COMPONENT -->
+                    <c-restaurant-list
+                        restaurants={filteredRestaurants}
+                        selected-city={selectedCity}
+                        selected-collection={selectedCollection}
+                        show-veg-only={showVegOnly}
+                        onrestaurantclick={handleRestaurantClick}
+                        onvegfilterchange={handleVegFilterChange}>
+                    </c-restaurant-list>
+                </template>
+
+            </div>
+        </template>
     </template>
+
+</template>

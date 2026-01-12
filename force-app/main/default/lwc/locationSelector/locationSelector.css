@@ -1,0 +1,43 @@
+/* Location card hover effects */
+.location-card {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.location-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 18px rgba(239, 79, 95, 0.2);
+}
+
+.location-name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #1c1c1c;
+    text-align: center;
+    border: 2px solid #e8e8e8;
+    padding: 12px 16px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.location-card:hover .location-name {
+    border-color: #ef4f5f;
+    color: #ef4f5f;
+}
+
+@media (max-width: 768px) {
+    .location-name {
+        font-size: 1rem;
+        padding: 10px 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .location-name {
+        font-size: 0.95rem;
+        padding: 10px 12px;
+    }
+    .location-card:hover {
+        transform: translateY(-2px);
+    }
+}

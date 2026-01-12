@@ -1,0 +1,18 @@
+<template>
+    <article class="slds-card restaurant-card" onclick={handleClick}>
+        <div class="slds-card__body">
+            <img src={restaurant.Image_URL__c} alt={restaurant.Name} class="restaurant-image" />
+
+            <div class="slds-p-around_small">
+                <div class="slds-grid slds-grid_align-spread slds-m-bottom_x-small">
+                    <h3 class="slds-text-heading_small slds-truncate">{restaurant.Name}</h3>
+                    <span class="slds-badge slds-theme_success slds-text-body_small">{restaurant.Rating__c}</span>
+                </div>
+
+                <span class={restaurant.vegClass}>
+                    {restaurant.vegLabel}
+                </span>
+            </div>
+        </div>
+    </article>
+</template>

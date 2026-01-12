@@ -1,0 +1,201 @@
+<template>
+    <!-- BACK BUTTON -->
+    <div class="back-navigation-bar">
+        <div class="back-nav-content">
+            <span class="back-link" onclick={handleBackToMenu}>
+                <lightning-icon icon-name="utility:chevronleft" size="x-medium"></lightning-icon>
+            </span>
+        </div>
+    </div>
+
+    <div class="slds-grid slds-wrap slds-gutters_large checkout-container">
+        <!-- Customer Details Form -->
+        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+            <article class="slds-card">
+                <div class="slds-card__header">
+                    <h2 class="slds-text-heading_medium">Customer Details</h2>
+                </div>
+                <div class="slds-card__body slds-card__body_inner">
+                    <lightning-input
+                        type="text"
+                        label="Name"
+                        placeholder="Enter your name"
+                        value={customerName}
+                        onchange={handleNameChange}
+                        required>
+                    </lightning-input>
+
+                    <lightning-input
+                        type="tel"
+                        label="Phone Number"
+                        placeholder="Enter your phone number"
+                        value={phoneNumber}
+                        onchange={handlePhoneChange}
+                        required>
+                    </lightning-input>
+
+                    <lightning-input
+                        type="email"
+                        label="Email"
+                        placeholder="Enter your email"
+                        value={email}
+                        onchange={handleEmailChange}
+                        required>
+                    </lightning-input>
+
+                    <lightning-textarea
+                        label="Address"
+                        placeholder="Enter your delivery address"
+                        value={address}
+                        onchange={handleAddressChange}
+                        required>
+                    </lightning-textarea>
+
+                    <lightning-input
+                        type="text"
+                        label="UPI ID (Optional)"
+                        placeholder="Enter your UPI ID (e.g., yourname@paytm)"
+                        value={upiId}
+                        onchange={handleUpiChange}>
+                    </lightning-input>
+                </div>
+            </article>
+        </div>
+
+        <!-- Payment Details -->
+        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+            <article class="slds-card">
+                <div class="slds-card__header">
+                    <h2 class="slds-text-heading_medium">Order Summary</h2>
+                </div>
+                <div class="slds-card__body slds-card__body_inner">
+                    <template if:true={hasItems}>
+                        <!-- CART ITEMS LIST -->
+                        <div class="cart-items">
+                            <template for:each={cartWithTotals} for:item="item">
+                                <div key={item.id} class="slds-box slds-box_x-small slds-m-bottom_small cart-item">
+                                    <div class="slds-grid slds-wrap slds-gutters_small">
+                                        <div class="slds-col slds-size_1-of-1 slds-medium-size_4-of-12">
+                                            <img src={item.image} alt={item.name} class="item-image" />
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-1 slds-medium-size_5-of-12">
+                                            <h4 class="slds-text-heading_small slds-m-bottom_xx-small">{item.name}</h4>
+                                            <p class="slds-text-color_weak slds-text-body_small">₹{item.price} × {item.quantity}</p>
+                                            <span class={item.vegClass}>{item.vegLabel}</span>
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12 slds-text-align_right">
+                                            <p class="slds-text-heading_small slds-m-bottom_x-small">₹{item.itemTotal}</p>
+                                            <div class="quantity-controls slds-m-bottom_x-small">
+                                                <button 
+                                                    class="qty-btn"
+                                                    data-id={item.id}
+                                                    onclick={handleDecreaseQty}>
+                                                    −
+                                                </button>
+                                                <span>{item.quantity}</span>
+                                                <button 
+                                                    class="qty-btn"
+                                                    data-id={item.id}
+                                                    onclick={handleIncreaseQty}>
+                                                    +
+                                                </button>
+                                            </div>
+                                            <button 
+                                                class="slds-button slds-button_text-destructive slds-text-body_small"
+                                                data-id={item.id}
+                                                onclick={handleRemoveItem}>
+                                                Remove
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="slds-box slds-box_x-small slds-theme_shade">
+                            <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
+                                <span>Items ({itemCount})</span>
+                                <span>₹{totalAmount}</span>
+                            </div>
+                            <div class="slds-grid slds-grid_align-spread slds-text-heading_small">
+                                <span>Total Amount</span>
+                                <span>₹{totalAmount}</span>
+                            </div>
+                        </div>
+
+                        <button class="slds-button slds-button_brand slds-size_full slds-m-top_medium" onclick={handlePayNow} disabled={isProcessing}>
+                            <template if:false={isProcessing}>
+                                Pay Now
+                            </template>
+                            <template if:true={isProcessing}>
+                                Processing Payment...
+                            </template>
+                        </button>
+                    </template>
+
+                    <template if:false={hasItems}>
+                        <div class="slds-text-align_center slds-p-around_large">
+                            <p class="slds-text-heading_small">Your cart is empty</p>
+                            <p class="slds-text-color_weak slds-m-top_x-small">Add items to get started</p>
+                        </div>
+                    </template>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <!-- Payment Details Modal -->
+    <template if:true={showPaymentDetails}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" 
+                                title="Close" onclick={handleClosePaymentDetails}>
+                            <lightning-icon icon-name="utility:close" alternative-text="close" size="small"></lightning-icon>
+                            <span class="slds-assistive-text">Close</span>
+                        </button>
+                        <h2 class="slds-text-heading_medium">Payment API Response</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <template if:true={paymentDetails}>
+                            <div class="slds-box slds-theme_default">
+                                <dl class="slds-list_horizontal slds-wrap">
+                                    <dt class="slds-item_label slds-text-color_weak slds-size_1-of-2">Status:</dt>
+                                    <dd class="slds-item_detail slds-size_1-of-2">
+                                        <lightning-badge label={paymentDetails.success} 
+                                                       variant={paymentDetails.success}></lightning-badge>
+                                    </dd>
+                                    
+                                    <dt class="slds-item_label slds-text-color_weak slds-size_1-of-2">Status Code:</dt>
+                                    <dd class="slds-item_detail slds-size_1-of-2">{paymentDetails.statusCode}</dd>
+                                    
+                                    <dt class="slds-item_label slds-text-color_weak slds-size_1-of-2">Reference ID:</dt>
+                                    <dd class="slds-item_detail slds-size_1-of-2">{paymentDetails.referenceId}</dd>
+                                    
+                                    <dt class="slds-item_label slds-text-color_weak slds-size_1-of-2">Amount:</dt>
+                                    <dd class="slds-item_detail slds-size_1-of-2">₹{paymentDetails.amount}</dd>
+                                    
+                                    <dt class="slds-item_label slds-text-color_weak slds-size_1-of-2">Message:</dt>
+                                    <dd class="slds-item_detail slds-size_1-of-2">{paymentDetails.message}</dd>
+                                    
+                                    <dt class="slds-item_label slds-text-color_weak slds-size_1-of-2">Timestamp:</dt>
+                                    <dd class="slds-item_detail slds-size_1-of-2">{paymentDetails.timestamp}</dd>
+                                </dl>
+                                
+                                <div class="slds-m-top_medium">
+                                    <h3 class="slds-text-heading_small slds-m-bottom_x-small">Raw API Response:</h3>
+                                    <div class="api-response">
+                                        <pre>{paymentDetails.rawResponse}</pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <button class="slds-button slds-button_neutral" onclick={handleClosePaymentDetails}>Close</button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

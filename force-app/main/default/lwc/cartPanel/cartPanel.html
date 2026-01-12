@@ -1,0 +1,50 @@
+<template>
+    <template if:true={hasItems}>
+        <div class="slds-card slds-m-top_medium">
+            <div class="slds-card__header">
+                <h2 class="slds-text-heading_small">Cart</h2>
+            </div>
+
+            <div class="slds-card__body slds-card__body_inner">
+                <template for:each={cart} for:item="item">
+                    <div key={item.id} class="slds-grid slds-gutters slds-m-bottom_small cart-item">
+                        <div class="slds-col slds-no-flex">
+                            <img src={item.image} alt={item.name} class="cart-image" />
+                        </div>
+
+                        <div class="slds-col slds-grow">
+                            <p class="slds-text-body_regular slds-text-heading_small">{item.name}</p>
+                            <p class="slds-text-color_weak">₹{item.price}</p>
+
+                            <div class="qty-controls slds-m-top_x-small">
+                                <button data-id={item.id} onclick={handleDecreaseQty}>−</button>
+                                <span>{item.quantity}</span>
+                                <button data-id={item.id} onclick={handleIncreaseQty}>+</button>
+                            </div>
+                        </div>
+
+                        <div class="slds-col slds-no-flex">
+                            <button
+                                class="slds-button slds-button_icon slds-button_icon-border-filled"
+                                data-id={item.id}
+                                onclick={handleRemoveFromCart}>
+                                <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                            </button>
+                        </div>
+                    </div>
+                </template>
+
+                <div class="slds-border_top slds-m-top_medium slds-p-top_medium">
+                    <div class="slds-grid slds-grid_align-spread slds-text-heading_small slds-m-bottom_medium">
+                        <span>Total</span>
+                        <span>₹{total}</span>
+                    </div>
+
+                    <button class="slds-button slds-button_brand slds-size_full">
+                        Proceed to Payment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </template>
+</template>
